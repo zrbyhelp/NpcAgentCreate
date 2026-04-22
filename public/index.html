@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Persona Foundry</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="workspace">
+        <aside class="control-rail">
+          <section class="brand-card">
+          <p class="eyebrow">Character Atelier / 角色锻造间</p>
+          <h1>角色生成台</h1>
+          <div class="hero-actions">
+            <button id="open-chat" class="primary-button">创建人物</button>
+            <button id="reset-session" class="ghost-button">清空当前会话</button>
+          </div>
+          </section>
+
+          <section class="config-panel">
+          <div class="panel-head">
+            <p class="panel-kicker">Engine Wiring</p>
+            <h2>模型接线板</h2>
+          </div>
+          <div class="config-grid">
+            <label>
+              <span>DeepSeek URL</span>
+              <input
+                id="deepseek-url"
+                type="url"
+                placeholder="https://api.deepseek.com/v1"
+              />
+            </label>
+            <label>
+              <span>DeepSeek API Key</span>
+              <input id="deepseek-key" type="password" placeholder="sk-..." />
+            </label>
+            <label>
+              <span>DeepSeek Model</span>
+              <input
+                id="deepseek-model"
+                type="text"
+                placeholder="deepseek-chat / deepseek-reasoner"
+              />
+            </label>
+            <label>
+              <span>Seedream URL</span>
+              <input
+                id="seedream-url"
+                type="url"
+                placeholder="https://ark.cn-beijing.volces.com/api/v3/images/generations"
+              />
+            </label>
+            <label>
+              <span>Seedream API Key</span>
+              <input id="seedream-key" type="password" placeholder="Bearer key" />
+            </label>
+            <label>
+              <span>Seedream Model</span>
+              <input
+                id="seedream-model"
+                type="text"
+                placeholder="doubao-seedream-4.0"
+              />
+            </label>
+          </div>
+          </section>
+        </aside>
+
+        <main class="result-stage">
+        <section class="result-panel" id="result-panel">
+          <div class="panel-head">
+            <p class="panel-kicker">Final Artifact</p>
+            <h2>角色输出</h2>
+          </div>
+          <div class="empty-state" id="empty-state">
+            <p>等待生成</p>
+          </div>
+          <div class="result-shell hidden" id="result-shell">
+            <div class="result-layout">
+              <div class="info-column">
+                <div class="profile-card" id="profile-card"></div>
+                <article class="prompt-card persona-card">
+                  <div class="prompt-head">
+                    <h3>AI 拟人提示词</h3>
+                    <button data-copy-target="ai-persona-prompt">复制</button>
+                  </div>
+                  <p id="ai-persona-prompt"></p>
+                </article>
+                <div class="prompt-grid">
+                  <article class="prompt-card">
+                    <div class="prompt-head">
+                      <h3>设定图提示词</h3>
+                      <button data-copy-target="design-prompt">复制</button>
+                    </div>
+                    <div class="prompt-size" id="design-size"></div>
+                    <p id="design-prompt"></p>
+                  </article>
+                  <article class="prompt-card">
+                    <div class="prompt-head">
+                      <h3>头像提示词</h3>
+                      <button data-copy-target="avatar-prompt">复制</button>
+                    </div>
+                    <div class="prompt-size" id="avatar-size"></div>
+                    <p id="avatar-prompt"></p>
+                  </article>
+                  <article class="prompt-card">
+                    <div class="prompt-head">
+                      <h3>全身像提示词</h3>
+                      <button data-copy-target="fullbody-prompt">复制</button>
+                    </div>
+                    <div class="prompt-size" id="fullbody-size"></div>
+                    <p id="fullbody-prompt"></p>
+                  </article>
+                </div>
+              </div>
+              <div class="visual-column">
+                <figure class="image-card design-card">
+                  <figcaption>角色设定图</figcaption>
+                  <img id="design-image" alt="角色设定图" />
+                </figure>
+                <div class="portrait-row">
+                  <figure class="image-card avatar-card">
+                    <figcaption>角色头像</figcaption>
+                    <img id="avatar-image" alt="角色头像" />
+                  </figure>
+                  <figure class="image-card fullbody-card">
+                    <figcaption>角色全身像</figcaption>
+                    <img id="fullbody-image" alt="角色全身像" />
+                  </figure>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        </main>
+      </div>
+
+    </div>
+
+    <div class="modal-backdrop hidden" id="chat-backdrop">
+      <section class="chat-modal" role="dialog" aria-modal="true" aria-labelledby="chat-title">
+        <div class="chat-head">
+          <div>
+            <p class="panel-kicker">Live Interview</p>
+            <h2 id="chat-title">角色创建对话</h2>
+          </div>
+          <div class="chat-head-actions">
+            <span id="status-pill" class="status-pill">待开始</span>
+            <button id="close-chat" class="close-button" aria-label="关闭">×</button>
+          </div>
+        </div>
+
+        <div class="chat-log" id="chat-log"></div>
+
+        <div class="question-box hidden" id="question-box">
+          <div class="question-intro" id="question-intro"></div>
+          <form id="question-form" class="question-form"></form>
+          <button id="submit-answers" class="primary-button wide-button">发送回答</button>
+        </div>
+
+        <form id="freeform-form" class="freeform-form hidden">
+          <textarea
+            id="freeform-input"
+            rows="3"
+            placeholder="如果当前轮是开放输入，这里填写你的回答。"
+          ></textarea>
+          <button class="primary-button wide-button" type="submit">发送</button>
+        </form>
+      </section>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
